@@ -41,25 +41,57 @@ CSS = """
   --merah:#C8372D;
 }
 
-html, body, [class*="st-"], .stApp{ font-family:'Instrument Sans', system-ui, sans-serif; }
+body, .stApp, p, label, li, textarea, input, button,
+[data-testid="stMarkdownContainer"], [data-baseweb="tab"]{
+  font-family:'Instrument Sans', system-ui, sans-serif;
+}
 .stApp{ background:var(--kertas); }
 .block-container{ max-width:640px; padding:2rem 1.1rem 4rem; }
 header[data-testid="stHeader"]{ background:transparent; }
 footer, [data-testid="stToolbar"], #MainMenu{ display:none !important; }
 
+/* Hero */
+.hero{
+  background:var(--tinta); border-radius:14px; padding:22px 20px 18px;
+  margin:0 0 1.4rem;
+}
 h1.judul{
   font-family:'Bricolage Grotesque', sans-serif;
-  font-weight:700; font-size:2.4rem; line-height:1.05;
-  letter-spacing:-0.02em; color:var(--tinta); margin:0 0 .5rem;
+  font-weight:700; font-size:2.2rem; line-height:1.05;
+  letter-spacing:-0.02em; color:#fff; margin:0 0 .5rem; padding:0;
 }
-p.sub{ color:var(--abu); font-size:1rem; line-height:1.5; margin:0 0 1.5rem; max-width:34ch; }
+p.sub{ color:#B8C2D3; font-size:1rem; line-height:1.5; margin:0 0 1.1rem; max-width:34ch; }
+.stat-baris{
+  display:flex; gap:10px; padding-top:1rem;
+  border-top:2px dashed rgba(255,255,255,.22);
+}
+.stat{
+  flex:1; background:rgba(255,255,255,.08); border-radius:10px; padding:10px 12px;
+}
+.stat .angka{
+  font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
+  font-size:1.7rem; line-height:1.1; color:#fff;
+}
+.stat .ket{ font-size:.8rem; color:#B8C2D3; margin-top:2px; }
+
+/* Kartu isi tab */
+[data-baseweb="tab-panel"]{
+  background:#fff; border:1px solid var(--garis); border-radius:12px;
+  padding:1.1rem 1rem 1.2rem !important; margin-top:1rem;
+}
+[data-testid="stVerticalBlockBorderWrapper"]{
+  background:#fff; border-color:var(--garis) !important; border-radius:12px;
+}
 
 /* Tab */
 .stTabs [data-baseweb="tab-list"]{ gap:1.4rem; border-bottom:1px solid var(--garis); }
 .stTabs [data-baseweb="tab"]{ padding:.7rem 0; font-weight:600; font-size:1rem; }
 
 /* Tombol */
-.stButton > button, .stDownloadButton > button{
+.stButton, .stDownloadButton,
+[data-testid="stButton"], [data-testid="stDownloadButton"]{ width:100%; }
+.stButton > button, .stDownloadButton > button,
+[data-testid="stButton"] > button, [data-testid="stDownloadButton"] > button{
   width:100%; min-height:3rem; border-radius:8px; font-weight:600; font-size:1rem;
 }
 .stButton > button[kind="primary"]{ background:var(--merah); border-color:var(--merah); color:#fff; }
@@ -79,26 +111,26 @@ p.sub{ color:var(--abu); font-size:1rem; line-height:1.5; margin:0 0 1.5rem; max
   margin:0 0 12px;
 }
 .tiket::before, .tiket::after{
-  content:""; position:absolute; right:68px; width:16px; height:16px;
+  content:""; position:absolute; right:75px; width:16px; height:16px;
   background:var(--kertas); border:1px solid var(--garis); border-radius:50%;
 }
 .tiket::before{ top:-9px; }
 .tiket::after{ bottom:-9px; }
-.tiket .isi{ flex:1; min-width:0; padding:16px 18px 18px; }
+.tiket .isi{ flex:1; min-width:0; padding:20px 18px 22px; }
 .tiket .label{ font-size:.85rem; color:var(--abu); margin-bottom:2px; }
 .tiket .nama{
   font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
-  font-size:1.75rem; line-height:1.15; letter-spacing:-0.01em;
+  font-size:1.9rem; line-height:1.15; letter-spacing:-0.01em;
   color:var(--tinta); overflow-wrap:anywhere;
 }
 .tiket .stub{
   width:84px; flex:none; border-left:2px dashed var(--garis);
   display:flex; align-items:center; justify-content:center;
   font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
-  font-size:1.5rem; color:var(--merah);
+  font-size:1.6rem; color:#fff; background:var(--merah);
 }
 .tiket.rolling .nama{ color:#98A2B3; }
-.tiket.rolling .stub{ color:#98A2B3; }
+.tiket.rolling .stub{ background:#98A2B3; }
 .tiket.baru{ animation:muncul .35s ease-out both; }
 @keyframes muncul{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
 @media (prefers-reduced-motion: reduce){ .tiket.baru{ animation:none; } }
@@ -200,16 +232,22 @@ def tiket(label, nama, nomor, kelas=""):
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
+peserta, jumlah_baris = ambil_peserta()
+pemenang_sebelumnya = {r["nama"] for r in st.session_state.riwayat}
+
 st.markdown(
+    '<div class="hero">'
     '<h1 class="judul">Undian Doorprize</h1>'
-    '<p class="sub">Masukkan nama peserta, pilih jumlah pemenang, lalu acak.</p>',
+    '<p class="sub">Masukkan nama peserta, pilih jumlah pemenang, lalu acak.</p>'
+    '<div class="stat-baris">'
+    f'<div class="stat"><div class="angka">{len(peserta)}</div><div class="ket">Peserta</div></div>'
+    f'<div class="stat"><div class="angka">{len(pemenang_sebelumnya)}</div><div class="ket">Sudah menang</div></div>'
+    f'<div class="stat"><div class="angka">{st.session_state.ronde}</div><div class="ket">Undian</div></div>'
+    '</div></div>',
     unsafe_allow_html=True,
 )
 
 tab_peserta, tab_undi, tab_riwayat = st.tabs(["Peserta", "Undi", "Riwayat"])
-
-peserta, jumlah_baris = ambil_peserta()
-pemenang_sebelumnya = {r["nama"] for r in st.session_state.riwayat}
 
 # ---------------------------------------------------------------------------
 # Tab 1: Peserta
