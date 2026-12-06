@@ -188,6 +188,23 @@ p.sub{
   .konfeti{ display:none; }
 }
 
+/* ---------- Hadiah ---------- */
+.hk{
+  border:1px solid var(--garis); border-radius:12px; padding:12px 14px;
+  margin-bottom:10px; background:#FAFBFC;
+}
+.hk-atas{ display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
+.hk-nama{ font-weight:600; color:var(--tinta); overflow-wrap:anywhere; }
+.hk-sisa{ color:var(--abu); font-size:.88rem; flex:none; }
+.bar{ height:6px; background:var(--garis); border-radius:99px; margin-top:10px; overflow:hidden; }
+.bar i{ display:block; height:100%; background:var(--merah); border-radius:99px; }
+.tiket .hadiah{
+  display:inline-block; margin-top:10px; padding:3px 11px; border-radius:999px;
+  background:rgba(23,32,54,.1); color:var(--tinta); font-size:.92rem; font-weight:600;
+}
+.rk-hadiah{ color:var(--abu); font-size:.9rem; margin:-4px 0 8px; }
+.rk-hadiah b{ color:var(--tinta); }
+
 /* ---------- Riwayat ---------- */
 .rk{
   border:1px solid var(--garis); border-radius:12px; padding:12px 14px; margin-bottom:10px;
@@ -233,6 +250,14 @@ if "hasil_terakhir" not in st.session_state:
     st.session_state.hasil_terakhir = None  # dict: ronde, nama (list)
 if "ronde" not in st.session_state:
     st.session_state.ronde = 0
+if "hadiah" not in st.session_state:
+    st.session_state.hadiah = []       # list of dict: nama, jumlah
+if "in_hadiah" not in st.session_state:
+    st.session_state.in_hadiah = ""
+if "in_jumlah" not in st.session_state:
+    st.session_state.in_jumlah = 1
+if "pesan_hadiah" not in st.session_state:
+    st.session_state.pesan_hadiah = ""
 
 
 def bersihkan(daftar):
@@ -277,17 +302,64 @@ def baca_file():
     st.session_state.daftar_nama = "\n".join(bersihkan(baris))
 
 
+CONTOH_HADIAH = [("Smartphone", 1), ("Headphone Bluetooth", 2), ("Voucher Belanja", 3)]
+
+
+def tambah_hadiah():
+    nama = " ".join(st.session_state.in_hadiah.split())
+    jumlah = int(st.session_state.in_jumlah)
+    if not nama:
+        st.session_state.pesan_hadiah = "Isi nama hadiah dulu."
+        return
+    for h in st.session_state.hadiah:
+        if h["nama"].casefold() == nama.casefold():
+            h["jumlah"] += jumlah   # nama sama: jumlahnya digabung
+            break
+    else:
+        st.session_state.hadiah.append({"nama": nama, "jumlah": jumlah})
+    st.session_state.in_hadiah = ""
+    st.session_state.in_jumlah = 1
+
+
+def contoh_hadiah():
+    st.session_state.hadiah = [{"nama": n, "jumlah": j} for n, j in CONTOH_HADIAH]
+
+
+def kosongkan_hadiah():
+    st.session_state.hadiah = []
+    st.session_state.pop("hapus_pilih", None)
+
+
+def hapus_hadiah():
+    nama = st.session_state.get("hapus_pilih")
+    st.session_state.hadiah = [h for h in st.session_state.hadiah if h["nama"] != nama]
+    st.session_state.pop("hapus_pilih", None)
+
+
+def sisa_hadiah():
+    """Daftar (nama, jumlah, sisa) untuk tiap hadiah."""
+    terbagi = {}
+    for r in st.session_state.riwayat:
+        if r.get("hadiah"):
+            terbagi[r["hadiah"]] = terbagi.get(r["hadiah"], 0) + 1
+    return [
+        (h["nama"], h["jumlah"], max(0, h["jumlah"] - terbagi.get(h["nama"], 0)))
+        for h in st.session_state.hadiah
+    ]
+
+
 def hapus_riwayat():
     st.session_state.riwayat = []
     st.session_state.hasil_terakhir = None
     st.session_state.ronde = 0
 
 
-def tiket(label, nama, nomor, kelas=""):
+def tiket(label, nama, nomor, kelas="", hadiah=""):
+    info = f'<div class="hadiah">Hadiah: {html.escape(hadiah)}</div>' if hadiah else ""
     return (
         f'<div class="tiket {kelas}">'
         f'<div class="isi"><div class="label">{html.escape(label)}</div>'
-        f'<div class="nama">{html.escape(nama)}</div></div>'
+        f'<div class="nama">{html.escape(nama)}</div>{info}</div>'
         f'<div class="stub">{html.escape(str(nomor))}</div></div>'
     )
 
@@ -315,6 +387,11 @@ def chip(nama, i):
 # ---------------------------------------------------------------------------
 peserta, jumlah_baris = ambil_peserta()
 pemenang_sebelumnya = {r["nama"] for r in st.session_state.riwayat}
+daftar_sisa = sisa_hadiah()
+if st.session_state.hadiah:
+    stat3, ket3 = sum(x[2] for x in daftar_sisa), "Hadiah tersisa"
+else:
+    stat3, ket3 = st.session_state.ronde, "Undian"
 
 st.markdown(
     '<div class="hero">'
@@ -323,12 +400,12 @@ st.markdown(
     '<div class="stat-baris">'
     f'<div class="stat"><div class="angka">{len(peserta)}</div><div class="ket">Peserta</div></div>'
     f'<div class="stat"><div class="angka">{len(pemenang_sebelumnya)}</div><div class="ket">Sudah menang</div></div>'
-    f'<div class="stat"><div class="angka">{st.session_state.ronde}</div><div class="ket">Undian</div></div>'
+    f'<div class="stat"><div class="angka">{stat3}</div><div class="ket">{ket3}</div></div>'
     '</div></div>',
     unsafe_allow_html=True,
 )
 
-tab_peserta, tab_undi, tab_riwayat = st.tabs(["Peserta", "Undi", "Riwayat"])
+tab_peserta, tab_hadiah, tab_undi, tab_riwayat = st.tabs(["Peserta", "Hadiah", "Undi", "Riwayat"])
 
 # ---------------------------------------------------------------------------
 # Tab 1: Peserta
@@ -373,7 +450,47 @@ with tab_peserta:
     )
 
 # ---------------------------------------------------------------------------
-# Tab 2: Undi
+# Tab 2: Hadiah
+# ---------------------------------------------------------------------------
+with tab_hadiah:
+    st.text_input(
+        "Nama hadiah",
+        key="in_hadiah",
+        placeholder="Contoh: Headphone Bluetooth",
+    )
+    st.number_input("Jumlah", min_value=1, step=1, key="in_jumlah")
+    st.button("Tambah hadiah", on_click=tambah_hadiah, type="primary")
+
+    if st.session_state.pesan_hadiah:
+        st.warning(st.session_state.pesan_hadiah)
+        st.session_state.pesan_hadiah = ""
+
+    if daftar_sisa:
+        kartu = ""
+        for nama, jumlah, sisa in daftar_sisa:
+            persen = int((jumlah - sisa) / jumlah * 100)
+            kartu += (
+                f'<div class="hk"><div class="hk-atas"><span class="hk-nama">{html.escape(nama)}</span>'
+                f'<span class="hk-sisa">sisa {sisa} dari {jumlah}</span></div>'
+                f'<div class="bar"><i style="width:{persen}%"></i></div></div>'
+            )
+        st.markdown('<div style="margin-top:1.2rem">' + kartu + "</div>", unsafe_allow_html=True)
+
+        st.selectbox("Hapus hadiah", [d[0] for d in daftar_sisa], key="hapus_pilih")
+        st.button("Hapus yang dipilih", on_click=hapus_hadiah)
+    else:
+        st.markdown(
+            '<div class="kosong" style="margin-top:1.2rem">Belum ada hadiah.<br>'
+            'Tambahkan di atas, atau undian berjalan tanpa hadiah.</div>',
+            unsafe_allow_html=True,
+        )
+
+    h1, h2 = st.columns(2)
+    h1.button("Isi contoh hadiah", on_click=contoh_hadiah)
+    h2.button("Kosongkan hadiah", on_click=kosongkan_hadiah)
+
+# ---------------------------------------------------------------------------
+# Tab 3: Undi
 # ---------------------------------------------------------------------------
 with tab_undi:
     sekali_menang = st.toggle(
@@ -387,17 +504,20 @@ with tab_undi:
     else:
         kandidat = list(peserta)
 
+    tersedia = {n: sisa for n, _, sisa in daftar_sisa if sisa > 0}
+
+    pesan_kosong = None
     if not peserta:
-        st.markdown(
-            '<div class="panggung">'
-            + tiket("Belum ada peserta", "Isi daftar di tab Peserta", "0", "kosong-tiket")
-            + "</div>",
-            unsafe_allow_html=True,
-        )
+        pesan_kosong = ("Belum ada peserta", "Isi daftar di tab Peserta")
     elif not kandidat:
+        pesan_kosong = ("Semua peserta sudah menang", "Matikan opsi di atas atau hapus riwayat")
+    elif st.session_state.hadiah and not tersedia:
+        pesan_kosong = ("Semua hadiah sudah dibagikan", "Tambah hadiah di tab Hadiah")
+
+    if pesan_kosong:
         st.markdown(
             '<div class="panggung">'
-            + tiket("Semua peserta sudah menang", "Matikan opsi di atas atau hapus riwayat", "0", "kosong-tiket")
+            + tiket(pesan_kosong[0], pesan_kosong[1], "0", "kosong-tiket")
             + "</div>",
             unsafe_allow_html=True,
         )
@@ -406,10 +526,21 @@ with tab_undi:
             f'<div class="ringkas" style="margin-top:.6rem"><b>{len(kandidat)}</b> dari {len(peserta)} peserta ikut diundi</div>',
             unsafe_allow_html=True,
         )
+
+        hadiah_pilih = ""
+        batas = len(kandidat)
+        if tersedia:
+            hadiah_pilih = st.selectbox(
+                "Hadiah yang diundi",
+                list(tersedia),
+                format_func=lambda n: f"{n} (sisa {tersedia[n]})",
+            )
+            batas = min(batas, tersedia[hadiah_pilih])
+
         jumlah = st.number_input(
             "Jumlah pemenang",
             min_value=1,
-            max_value=len(kandidat),
+            max_value=batas,
             value=1,
             step=1,
         )
@@ -422,7 +553,7 @@ with tab_undi:
             for i in range(16):
                 layar.markdown(
                     '<div class="panggung">'
-                    + tiket("Mengacak…", random.choice(kandidat), "?", "rolling")
+                    + tiket("Mengacak…", random.choice(kandidat), "?", "rolling", hadiah_pilih)
                     + "</div>",
                     unsafe_allow_html=True,
                 )
@@ -433,11 +564,17 @@ with tab_undi:
             waktu = sekarang().strftime("%H:%M:%S")
             for n in terpilih:
                 st.session_state.riwayat.append(
-                    {"ronde": st.session_state.ronde, "nama": n, "waktu": waktu}
+                    {
+                        "ronde": st.session_state.ronde,
+                        "nama": n,
+                        "waktu": waktu,
+                        "hadiah": hadiah_pilih,
+                    }
                 )
             st.session_state.hasil_terakhir = {
                 "ronde": st.session_state.ronde,
                 "nama": terpilih,
+                "hadiah": hadiah_pilih,
                 "baru": True,
             }
 
@@ -449,6 +586,7 @@ with tab_undi:
                     n,
                     i,
                     "menang baru" if hasil.get("baru") else "menang",
+                    hasil.get("hadiah", ""),
                 )
                 for i, n in enumerate(hasil["nama"], start=1)
             )
@@ -463,13 +601,13 @@ with tab_undi:
         else:
             layar.markdown(
                 '<div class="panggung">'
-                + tiket("Siap diundi", "Tekan Acak sekarang", "?", "kosong-tiket")
+                + tiket("Siap diundi", "Tekan Acak sekarang", "?", "kosong-tiket", hadiah_pilih)
                 + "</div>",
                 unsafe_allow_html=True,
             )
 
 # ---------------------------------------------------------------------------
-# Tab 3: Riwayat
+# Tab 4: Riwayat
 # ---------------------------------------------------------------------------
 with tab_riwayat:
     if not st.session_state.riwayat:
@@ -487,18 +625,20 @@ with tab_riwayat:
         for no in sorted(per_ronde, reverse=True):
             baris = per_ronde[no]
             pil = "".join(f'<span class="pil">{html.escape(b["nama"])}</span>' for b in baris)
+            h = baris[0].get("hadiah", "")
+            info = f'<div class="rk-hadiah">Hadiah: <b>{html.escape(h)}</b></div>' if h else ""
             kartu += (
                 f'<div class="rk"><div class="kepala">Undian ke-{no}'
                 f'<span>{html.escape(baris[0]["waktu"])}</span></div>'
-                f'<div class="isi-rk">{pil}</div></div>'
+                f'{info}<div class="isi-rk">{pil}</div></div>'
             )
         st.markdown(kartu, unsafe_allow_html=True)
 
         buf = io.StringIO()
         w = csv.writer(buf)
-        w.writerow(["undian_ke", "nama", "waktu"])
+        w.writerow(["undian_ke", "hadiah", "nama", "waktu"])
         for r in st.session_state.riwayat:
-            w.writerow([r["ronde"], r["nama"], r["waktu"]])
+            w.writerow([r["ronde"], r.get("hadiah", ""), r["nama"], r["waktu"]])
 
         st.download_button(
             "Unduh hasil (CSV)",
