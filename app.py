@@ -34,11 +34,14 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap');
 
 :root{
-  --kertas:#F5F6F8;
-  --tinta:#1B2A41;
-  --abu:#667085;
-  --garis:#D8DDE5;
-  --merah:#C8372D;
+  --kertas:#F1F3F7;
+  --tinta:#172036;
+  --abu:#5F6B7E;
+  --garis:#DDE1E8;
+  --merah:#D13B2F;
+  --kuning:#F6C04A;
+  --kuning-tua:#E0A92E;
+  --kuning-muda:#FDF0CC;
 }
 
 body, .stApp, p, label, li, textarea, input, button,
@@ -46,108 +49,166 @@ body, .stApp, p, label, li, textarea, input, button,
   font-family:'Instrument Sans', system-ui, sans-serif;
 }
 .stApp{ background:var(--kertas); }
-.block-container{ max-width:640px; padding:2rem 1.1rem 4rem; }
+.block-container{ max-width:640px; padding:1.4rem 1rem 4rem; }
 header[data-testid="stHeader"]{ background:transparent; }
 footer, [data-testid="stToolbar"], #MainMenu{ display:none !important; }
 
-/* Hero */
+/* ---------- Hero ---------- */
 .hero{
-  background:var(--tinta); border-radius:14px; padding:22px 20px 18px;
-  margin:0 0 1.4rem;
+  position:relative; overflow:hidden;
+  background-color:var(--tinta);
+  background-image:radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.5px);
+  background-size:14px 14px;
+  border-radius:16px; padding:24px 20px 18px; margin:0 0 1.2rem;
+}
+.hero::after{
+  content:""; position:absolute; right:6px; top:12px; width:140px; height:120px;
+  background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 120'><g transform='rotate(10 70 60)'><rect x='22' y='34' width='104' height='56' rx='8' fill='%23D13B2F'/></g><g transform='rotate(-10 70 60)'><rect x='12' y='30' width='104' height='58' rx='8' fill='%23F6C04A'/><line x1='86' y1='30' x2='86' y2='88' stroke='%23172036' stroke-width='2' stroke-dasharray='4 4'/><circle cx='86' cy='30' r='6' fill='%23172036'/><circle cx='86' cy='88' r='6' fill='%23172036'/><text x='49' y='71' text-anchor='middle' font-family='Arial,sans-serif' font-weight='bold' font-size='36' fill='%23172036'>?</text><circle cx='101' cy='59' r='5' fill='%23D13B2F'/></g></svg>");
 }
 h1.judul{
-  font-family:'Bricolage Grotesque', sans-serif;
-  font-weight:700; font-size:2.2rem; line-height:1.05;
-  letter-spacing:-0.02em; color:#fff; margin:0 0 .5rem; padding:0;
+  position:relative; z-index:1;
+  font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
+  font-size:2.5rem; line-height:1; letter-spacing:-0.02em;
+  color:#fff; margin:0 0 .7rem; padding:0;
 }
-p.sub{ color:#B8C2D3; font-size:1rem; line-height:1.5; margin:0 0 1.1rem; max-width:34ch; }
+p.sub{
+  position:relative; z-index:1;
+  color:#B8C2D3; font-size:1rem; line-height:1.5; margin:0 0 1.3rem; max-width:26ch;
+}
 .stat-baris{
-  display:flex; gap:10px; padding-top:1rem;
+  position:relative; z-index:1; display:flex; gap:8px; padding-top:1rem;
   border-top:2px dashed rgba(255,255,255,.22);
 }
-.stat{
-  flex:1; background:rgba(255,255,255,.08); border-radius:10px; padding:10px 12px;
-}
+.stat{ flex:1; background:rgba(255,255,255,.09); border-radius:10px; padding:10px 12px; }
 .stat .angka{
   font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
-  font-size:1.7rem; line-height:1.1; color:#fff;
+  font-size:1.8rem; line-height:1.1; color:#fff;
 }
+.stat:nth-child(2) .angka{ color:var(--kuning); }
 .stat .ket{ font-size:.8rem; color:#B8C2D3; margin-top:2px; }
 
-/* Kartu isi tab */
+/* ---------- Tab ---------- */
+.stTabs [data-baseweb="tab-list"]{ gap:.4rem; border-bottom:none; }
+.stTabs [data-baseweb="tab"]{
+  padding:.55rem 1.1rem; font-weight:600; font-size:1rem; height:auto;
+  border-radius:999px; background:#E3E7EE; color:var(--abu);
+}
+.stTabs [aria-selected="true"]{ background:var(--tinta); color:#fff; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"]{ display:none; }
 [data-baseweb="tab-panel"]{
-  background:#fff; border:1px solid var(--garis); border-radius:12px;
-  padding:1.1rem 1rem 1.2rem !important; margin-top:1rem;
-}
-[data-testid="stVerticalBlockBorderWrapper"]{
-  background:#fff; border-color:var(--garis) !important; border-radius:12px;
+  background:#fff; border:1px solid var(--garis); border-radius:14px;
+  padding:1.1rem 1rem 1.2rem !important; margin-top:.9rem;
 }
 
-/* Tab */
-.stTabs [data-baseweb="tab-list"]{ gap:1.4rem; border-bottom:1px solid var(--garis); }
-.stTabs [data-baseweb="tab"]{ padding:.7rem 0; font-weight:600; font-size:1rem; }
-
-/* Tombol */
+/* ---------- Tombol ---------- */
 .stButton, .stDownloadButton,
 [data-testid="stButton"], [data-testid="stDownloadButton"]{ width:100%; }
 .stButton > button, .stDownloadButton > button,
 [data-testid="stButton"] > button, [data-testid="stDownloadButton"] > button{
-  width:100%; min-height:3rem; border-radius:8px; font-weight:600; font-size:1rem;
+  width:100%; min-height:3rem; border-radius:10px; font-weight:600; font-size:1rem;
 }
-.stButton > button[kind="primary"]{ background:var(--merah); border-color:var(--merah); color:#fff; }
-.stButton > button[kind="primary"]:hover{ background:#AE2F26; border-color:#AE2F26; }
+.stButton > button[kind="primary"]{
+  background:var(--merah); border-color:var(--merah); color:#fff;
+  min-height:3.4rem; font-size:1.1rem;
+}
+.stButton > button[kind="primary"]:hover{ background:#B6302A; border-color:#B6302A; }
+.stTextArea textarea{ font-size:1rem; border-radius:10px; }
 
-/* Input */
-.stTextArea textarea{ font-size:1rem; border-radius:8px; }
-
-/* Ringkasan kecil */
-.ringkas{ color:var(--abu); font-size:.92rem; margin:.4rem 0 1rem; }
+/* ---------- Peserta ---------- */
+.ringkas{ color:var(--abu); font-size:.92rem; margin:1rem 0 .6rem; }
 .ringkas b{ color:var(--tinta); }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1rem; }
+.chip{
+  display:inline-flex; align-items:center; gap:7px; padding:4px 11px 4px 4px;
+  background:#EEF1F6; border-radius:999px; font-size:.92rem; color:var(--tinta);
+}
+.chip i{
+  width:24px; height:24px; border-radius:50%; display:inline-flex;
+  align-items:center; justify-content:center; font-style:normal;
+  font-size:.78rem; font-weight:600;
+}
+.chip.lain{ padding:4px 11px; color:var(--abu); }
+.kosong{
+  border:2px dashed var(--garis); border-radius:12px; padding:22px 16px;
+  text-align:center; color:var(--abu); font-size:.95rem; margin-bottom:1rem;
+}
 
-/* Tiket pemenang */
+/* ---------- Tiket ---------- */
+.panggung{ position:relative; margin-top:1rem; }
 .tiket{
+  --tb:var(--garis);
   display:flex; position:relative; overflow:hidden;
-  background:#fff; border:1px solid var(--garis); border-radius:10px;
-  margin:0 0 12px;
+  background:#fff; border:1px solid var(--tb); border-radius:12px; margin:0 0 12px;
 }
 .tiket::before, .tiket::after{
   content:""; position:absolute; right:75px; width:16px; height:16px;
-  background:var(--kertas); border:1px solid var(--garis); border-radius:50%;
+  background:#fff; border:1px solid var(--tb); border-radius:50%;
 }
 .tiket::before{ top:-9px; }
 .tiket::after{ bottom:-9px; }
 .tiket .isi{ flex:1; min-width:0; padding:20px 18px 22px; }
-.tiket .label{ font-size:.85rem; color:var(--abu); margin-bottom:2px; }
+.tiket .label{ font-size:.85rem; color:var(--abu); margin-bottom:3px; }
 .tiket .nama{
   font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
-  font-size:1.9rem; line-height:1.15; letter-spacing:-0.01em;
+  font-size:1.9rem; line-height:1.12; letter-spacing:-0.01em;
   color:var(--tinta); overflow-wrap:anywhere;
 }
 .tiket .stub{
-  width:84px; flex:none; border-left:2px dashed var(--garis);
+  width:84px; flex:none; border-left:2px dashed var(--tb);
   display:flex; align-items:center; justify-content:center;
   font-family:'Bricolage Grotesque', sans-serif; font-weight:700;
-  font-size:1.6rem; color:#fff; background:var(--merah);
+  font-size:1.7rem; color:#fff; background:var(--merah);
 }
+/* tiket sebelum diundi */
+.tiket.kosong-tiket{ --tb:#C4CAD6; border-style:dashed; background:#FAFBFC; }
+.tiket.kosong-tiket .nama{ color:#9AA3B2; font-size:1.4rem; }
+.tiket.kosong-tiket .stub{ background:#E3E7EE; color:#9AA3B2; }
+/* tiket saat mengacak */
 .tiket.rolling .nama{ color:#98A2B3; }
 .tiket.rolling .stub{ background:#98A2B3; }
+/* tiket pemenang */
+.tiket.menang{ --tb:var(--kuning-tua); background:var(--kuning); }
+.tiket.menang .label{ color:#6B4E0A; }
+.tiket.menang .stub{ background:var(--tinta); color:var(--kuning); }
 .tiket.baru{ animation:muncul .35s ease-out both; }
 @keyframes muncul{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
-@media (prefers-reduced-motion: reduce){ .tiket.baru{ animation:none; } }
 
-/* Riwayat */
-.ronde{ margin:1.2rem 0 .4rem; font-weight:600; color:var(--tinta); }
-.ronde span{ color:var(--abu); font-weight:400; font-size:.9rem; margin-left:.4rem; }
-.baris{
-  display:flex; justify-content:space-between; gap:1rem;
-  padding:.65rem 0; border-bottom:1px solid var(--garis);
+/* konfeti: sekali saja, saat hasil keluar */
+.konfeti{ position:absolute; left:0; right:0; top:0; height:0; z-index:5; pointer-events:none; }
+.konfeti i{
+  position:absolute; top:0; width:8px; height:13px; border-radius:2px; opacity:0;
+  animation:jatuh 1.7s ease-out forwards;
 }
-.baris .n{ overflow-wrap:anywhere; }
-.baris .w{ color:var(--abu); font-size:.9rem; flex:none; }
+@keyframes jatuh{
+  0%{ opacity:1; transform:translateY(-14px) rotate(0deg); }
+  100%{ opacity:0; transform:translateY(240px) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce){
+  .tiket.baru{ animation:none; }
+  .konfeti{ display:none; }
+}
+
+/* ---------- Riwayat ---------- */
+.rk{
+  border:1px solid var(--garis); border-radius:12px; padding:12px 14px; margin-bottom:10px;
+  background:#FAFBFC;
+}
+.rk .kepala{
+  display:flex; justify-content:space-between; align-items:baseline;
+  margin-bottom:8px; font-weight:600; color:var(--tinta);
+}
+.rk .kepala span{ color:var(--abu); font-weight:400; font-size:.88rem; }
+.rk .isi-rk{ display:flex; flex-wrap:wrap; gap:6px; }
+.pil{
+  background:var(--kuning); color:var(--tinta); border-radius:999px;
+  padding:5px 12px; font-size:.95rem; font-weight:500; overflow-wrap:anywhere;
+}
+.catatan{ text-align:center; color:var(--abu); font-size:.85rem; margin-top:1.5rem; }
 
 @media (max-width: 480px){
-  h1.judul{ font-size:2rem; }
-  .tiket .nama{ font-size:1.5rem; }
+  h1.judul{ font-size:2.2rem; }
+  .tiket .nama{ font-size:1.6rem; }
+  .hero::after{ width:120px; height:104px; right:2px; }
 }
 </style>
 """
@@ -161,6 +222,8 @@ CONTOH = [
     "Eko Saputra", "Fitri Handayani", "Gilang Ramadhan", "Hana Permata",
     "Indra Wijaya", "Jihan Safitri", "Kevin Maulana", "Laras Wulandari",
 ]
+AVATAR = [("#D13B2F", "#fff"), ("#172036", "#fff"), ("#F6C04A", "#172036")]
+KONFETI = ["#D13B2F", "#F6C04A", "#172036", "#3B6FB6", "#fff"]
 
 if "daftar_nama" not in st.session_state:
     st.session_state.daftar_nama = ""
@@ -229,6 +292,24 @@ def tiket(label, nama, nomor, kelas=""):
     )
 
 
+def konfeti():
+    potongan = "".join(
+        f'<i style="left:{random.randint(3, 96)}%;background:{random.choice(KONFETI)};'
+        f'animation-delay:{random.random() * 0.4:.2f}s;'
+        f'width:{random.randint(6, 9)}px;height:{random.randint(10, 15)}px"></i>'
+        for _ in range(22)
+    )
+    return f'<div class="konfeti">{potongan}</div>'
+
+
+def chip(nama, i):
+    bg, fg = AVATAR[i % len(AVATAR)]
+    return (
+        f'<span class="chip"><i style="background:{bg};color:{fg}">'
+        f'{html.escape(nama[:1].upper())}</i>{html.escape(nama)}</span>'
+    )
+
+
 # ---------------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------------
@@ -237,7 +318,7 @@ pemenang_sebelumnya = {r["nama"] for r in st.session_state.riwayat}
 
 st.markdown(
     '<div class="hero">'
-    '<h1 class="judul">Undian Doorprize</h1>'
+    '<h1 class="judul">Undian<br>Doorprize</h1>'
     '<p class="sub">Masukkan nama peserta, pilih jumlah pemenang, lalu acak.</p>'
     '<div class="stat-baris">'
     f'<div class="stat"><div class="angka">{len(peserta)}</div><div class="ket">Peserta</div></div>'
@@ -256,19 +337,32 @@ with tab_peserta:
     st.text_area(
         "Daftar peserta (satu nama per baris)",
         key="daftar_nama",
-        height=260,
+        height=200,
         placeholder="Contoh:\nAditya Pratama\nBunga Lestari\nCahyo Nugroho",
     )
-
-    dobel = jumlah_baris - len(peserta)
-    ket = f"<b>{len(peserta)}</b> peserta terdaftar"
-    if dobel > 0:
-        ket += f", {dobel} nama dobel diabaikan"
-    st.markdown(f'<div class="ringkas">{ket}</div>', unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
     c1.button("Isi contoh", on_click=isi_contoh)
     c2.button("Kosongkan", on_click=kosongkan)
+
+    dobel = jumlah_baris - len(peserta)
+    if peserta:
+        ket = f"<b>{len(peserta)}</b> peserta terdaftar"
+        if dobel > 0:
+            ket += f", {dobel} nama dobel diabaikan"
+        st.markdown(f'<div class="ringkas">{ket}</div>', unsafe_allow_html=True)
+
+        tampil = peserta[:40]
+        chips = "".join(chip(n, i) for i, n in enumerate(tampil))
+        if len(peserta) > len(tampil):
+            chips += f'<span class="chip lain">+{len(peserta) - len(tampil)} lainnya</span>'
+        st.markdown(f'<div class="chips">{chips}</div>', unsafe_allow_html=True)
+    else:
+        st.markdown(
+            '<div class="kosong" style="margin-top:1rem">Belum ada peserta.<br>'
+            'Ketik nama di atas atau tekan Isi contoh.</div>',
+            unsafe_allow_html=True,
+        )
 
     st.file_uploader(
         "Atau unggah file .txt / .csv",
@@ -285,7 +379,7 @@ with tab_undi:
     sekali_menang = st.toggle(
         "Satu orang hanya bisa menang sekali",
         value=True,
-        help="Kalau aktif, pemenang dari ronde sebelumnya tidak ikut diundi lagi.",
+        help="Kalau aktif, pemenang dari undian sebelumnya tidak ikut diundi lagi.",
     )
 
     if sekali_menang:
@@ -294,12 +388,22 @@ with tab_undi:
         kandidat = list(peserta)
 
     if not peserta:
-        st.info("Belum ada peserta. Isi dulu di tab Peserta.")
+        st.markdown(
+            '<div class="panggung">'
+            + tiket("Belum ada peserta", "Isi daftar di tab Peserta", "0", "kosong-tiket")
+            + "</div>",
+            unsafe_allow_html=True,
+        )
     elif not kandidat:
-        st.warning("Semua peserta sudah pernah menang. Matikan opsi di atas atau hapus riwayat.")
+        st.markdown(
+            '<div class="panggung">'
+            + tiket("Semua peserta sudah menang", "Matikan opsi di atas atau hapus riwayat", "0", "kosong-tiket")
+            + "</div>",
+            unsafe_allow_html=True,
+        )
     else:
         st.markdown(
-            f'<div class="ringkas"><b>{len(kandidat)}</b> dari {len(peserta)} peserta masih ikut diundi</div>',
+            f'<div class="ringkas" style="margin-top:.6rem"><b>{len(kandidat)}</b> dari {len(peserta)} peserta ikut diundi</div>',
             unsafe_allow_html=True,
         )
         jumlah = st.number_input(
@@ -317,7 +421,9 @@ with tab_undi:
             # animasi singkat: nama berganti-ganti lalu melambat
             for i in range(16):
                 layar.markdown(
-                    tiket("Mengacak…", random.choice(kandidat), "?", "rolling"),
+                    '<div class="panggung">'
+                    + tiket("Mengacak…", random.choice(kandidat), "?", "rolling")
+                    + "</div>",
                     unsafe_allow_html=True,
                 )
                 time.sleep(0.05 + i * 0.012)
@@ -342,39 +448,52 @@ with tab_undi:
                     "Pemenang" if len(hasil["nama"]) == 1 else f"Pemenang {i}",
                     n,
                     i,
-                    "baru" if hasil.get("baru") else "",
+                    "menang baru" if hasil.get("baru") else "menang",
                 )
                 for i, n in enumerate(hasil["nama"], start=1)
             )
-            layar.markdown(semua, unsafe_allow_html=True)
+            layar.markdown(
+                '<div class="panggung">'
+                + (konfeti() if hasil.get("baru") else "")
+                + semua
+                + "</div>",
+                unsafe_allow_html=True,
+            )
             hasil["baru"] = False
+        else:
+            layar.markdown(
+                '<div class="panggung">'
+                + tiket("Siap diundi", "Tekan Acak sekarang", "?", "kosong-tiket")
+                + "</div>",
+                unsafe_allow_html=True,
+            )
 
 # ---------------------------------------------------------------------------
 # Tab 3: Riwayat
 # ---------------------------------------------------------------------------
 with tab_riwayat:
     if not st.session_state.riwayat:
-        st.info("Belum ada undian. Hasil akan muncul di sini setelah kamu mengacak.")
+        st.markdown(
+            '<div class="kosong">Belum ada undian.<br>'
+            'Hasil akan muncul di sini setelah kamu mengacak.</div>',
+            unsafe_allow_html=True,
+        )
     else:
         per_ronde = {}
         for r in st.session_state.riwayat:
             per_ronde.setdefault(r["ronde"], []).append(r)
 
+        kartu = ""
         for no in sorted(per_ronde, reverse=True):
             baris = per_ronde[no]
-            st.markdown(
-                f'<div class="ronde">Undian ke-{no}<span>{html.escape(baris[0]["waktu"])}</span></div>',
-                unsafe_allow_html=True,
+            pil = "".join(f'<span class="pil">{html.escape(b["nama"])}</span>' for b in baris)
+            kartu += (
+                f'<div class="rk"><div class="kepala">Undian ke-{no}'
+                f'<span>{html.escape(baris[0]["waktu"])}</span></div>'
+                f'<div class="isi-rk">{pil}</div></div>'
             )
-            st.markdown(
-                "".join(
-                    f'<div class="baris"><div class="n">{html.escape(b["nama"])}</div></div>'
-                    for b in baris
-                ),
-                unsafe_allow_html=True,
-            )
+        st.markdown(kartu, unsafe_allow_html=True)
 
-        st.write("")
         buf = io.StringIO()
         w = csv.writer(buf)
         w.writerow(["undian_ke", "nama", "waktu"])
@@ -388,3 +507,8 @@ with tab_riwayat:
             mime="text/csv",
         )
         st.button("Hapus riwayat", on_click=hapus_riwayat)
+
+st.markdown(
+    '<div class="catatan">Dibuat dengan Python dan Streamlit untuk Tugas PTI 12</div>',
+    unsafe_allow_html=True,
+)
